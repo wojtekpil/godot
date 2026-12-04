@@ -304,6 +304,19 @@ Color MultiMesh::get_instance_custom_data(int p_instance) const {
 	return RenderingServer::get_singleton()->multimesh_instance_get_custom_data(multimesh, p_instance);
 }
 
+void MultiMesh::set_instance_custom_data_raw(int p_instance, int64_t p_x, int64_t p_y, int64_t p_z, int64_t p_w) {
+	ERR_FAIL_INDEX_MSG(p_instance, instance_count, "Instance index out of bounds.");
+	ERR_FAIL_COND_MSG(!use_custom_data, "MultiMesh.use_custom_data must be enabled.");
+
+	// GDScript integers are 64-bit. Store their low 32 bits without converting
+	// through floating point (including signaling-NaN bit patterns).
+	const uint32_t words[4] = { uint32_t(p_x), uint32_t(p_y), uint32_t(p_z), uint32_t(p_w) };
+	Vector<uint8_t> bytes;
+	bytes.resize(sizeof(words));
+	memcpy(bytes.ptrw(), words, sizeof(words));
+	RS::get_singleton()->multimesh_instance_set_custom_data_raw(multimesh, p_instance, bytes);
+}
+
 void MultiMesh::reset_instance_physics_interpolation(int p_instance) {
 	ERR_FAIL_INDEX_MSG(p_instance, instance_count, "Instance index out of bounds. Instance index must be less than `instance_count` and greater than or equal to zero.");
 	RenderingServer::get_singleton()->multimesh_instance_reset_physics_interpolation(multimesh, p_instance);
@@ -385,6 +398,7 @@ void MultiMesh::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_instance_color", "instance", "color"), &MultiMesh::set_instance_color);
 	ClassDB::bind_method(D_METHOD("get_instance_color", "instance"), &MultiMesh::get_instance_color);
 	ClassDB::bind_method(D_METHOD("set_instance_custom_data", "instance", "custom_data"), &MultiMesh::set_instance_custom_data);
+	ClassDB::bind_method(D_METHOD("set_instance_custom_data_raw", "instance", "x", "y", "z", "w"), &MultiMesh::set_instance_custom_data_raw);
 	ClassDB::bind_method(D_METHOD("get_instance_custom_data", "instance"), &MultiMesh::get_instance_custom_data);
 	ClassDB::bind_method(D_METHOD("reset_instance_physics_interpolation", "instance"), &MultiMesh::reset_instance_physics_interpolation);
 	ClassDB::bind_method(D_METHOD("reset_instances_physics_interpolation"), &MultiMesh::reset_instances_physics_interpolation);

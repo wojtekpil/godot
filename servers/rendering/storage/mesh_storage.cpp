@@ -203,6 +203,10 @@ void RendererMeshStorage::multimesh_instance_set_custom_data(RID p_multimesh, in
 	_multimesh_instance_set_custom_data(p_multimesh, p_index, p_color);
 }
 
+void RendererMeshStorage::multimesh_instance_set_custom_data_raw(RID p_multimesh, int p_index, const Vector<uint8_t> &p_data) {
+	ERR_FAIL_MSG("Raw MultiMesh instance custom data is not supported by this renderer.");
+}
+
 void RendererMeshStorage::multimesh_set_custom_aabb(RID p_multimesh, const AABB &p_aabb) {
 	_multimesh_set_custom_aabb(p_multimesh, p_aabb);
 }

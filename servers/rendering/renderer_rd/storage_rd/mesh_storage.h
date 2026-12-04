@@ -671,6 +671,7 @@ public:
 	virtual void _multimesh_instance_set_transform_2d(RID p_multimesh, int p_index, const Transform2D &p_transform) override;
 	virtual void _multimesh_instance_set_color(RID p_multimesh, int p_index, const Color &p_color) override;
 	virtual void _multimesh_instance_set_custom_data(RID p_multimesh, int p_index, const Color &p_color) override;
+	virtual void multimesh_instance_set_custom_data_raw(RID p_multimesh, int p_index, const Vector<uint8_t> &p_data) override;
 
 	virtual RID _multimesh_get_mesh(RID p_multimesh) const override;
 

@@ -113,6 +113,7 @@ public:
 
 	void set_instance_custom_data(int p_instance, const Color &p_custom_data);
 	Color get_instance_custom_data(int p_instance) const;
+	void set_instance_custom_data_raw(int p_instance, int64_t p_x, int64_t p_y, int64_t p_z, int64_t p_w);
 
 	void reset_instance_physics_interpolation(int p_instance);
 	void reset_instances_physics_interpolation();

@@ -1889,6 +1889,21 @@ void MeshStorage::_multimesh_instance_set_custom_data(RID p_multimesh, int p_ind
 	_multimesh_mark_dirty(multimesh, p_index, false);
 }
 
+void MeshStorage::multimesh_instance_set_custom_data_raw(RID p_multimesh, int p_index, const Vector<uint8_t> &p_data) {
+	MultiMesh *multimesh = multimesh_owner.get_or_null(p_multimesh);
+	ERR_FAIL_NULL(multimesh);
+	ERR_FAIL_INDEX(p_index, multimesh->instances);
+	ERR_FAIL_COND_MSG(multimesh->xform_format != RSE::MULTIMESH_TRANSFORM_DISABLED || !multimesh->uses_custom_data || multimesh->stride_cache != 4,
+			"Raw custom data requires the transform-disabled 16-byte GLES3 MultiMesh layout.");
+	ERR_FAIL_COND(p_data.size() != 4 * sizeof(uint32_t));
+
+	_multimesh_make_local(multimesh);
+	float *dataptr = multimesh->data_cache.ptrw() + p_index * multimesh->stride_cache + multimesh->custom_data_offset_cache;
+	memcpy(dataptr, p_data.ptr(), p_data.size());
+	_multimesh_mark_dirty(multimesh, p_index, false);
+}
+
+
 RID MeshStorage::_multimesh_get_mesh(RID p_multimesh) const {
 	MultiMesh *multimesh = multimesh_owner.get_or_null(p_multimesh);
 	ERR_FAIL_NULL_V(multimesh, RID());
@@ -2014,12 +2029,7 @@ Color MeshStorage::_multimesh_instance_get_custom_data(RID p_multimesh, int p_in
 		const float *r = multimesh->data_cache.ptr();
 
 		const float *dataptr = r + p_index * multimesh->stride_cache + multimesh->custom_data_offset_cache;
-		uint16_t raw_data[4];
-		memcpy(raw_data, dataptr, 2 * 4);
-		c.r = Math::half_to_float(raw_data[0]);
-		c.g = Math::half_to_float(raw_data[1]);
-		c.b = Math::half_to_float(raw_data[2]);
-		c.a = Math::half_to_float(raw_data[3]);
+		c = Color(dataptr[0], dataptr[1], dataptr[2], dataptr[3]);
 	}
 
 	return c;
@@ -2180,7 +2190,7 @@ Vector<float> MeshStorage::_multimesh_get_buffer(RID p_multimesh) const {
 				newptr[2] = Math::half_to_float(raw_data[2]);
 				newptr[3] = Math::half_to_float(raw_data[3]);
 			}
-			if (multimesh->uses_custom_data) {
+			if (multimesh->uses_custom_data && multimesh->xform_format != RSE::MULTIMESH_TRANSFORM_DISABLED) {
 				float *newptr = w + i * new_stride;
 				const float *oldptr = r + i * multimesh->stride_cache + multimesh->custom_data_offset_cache;
 				uint16_t raw_data[4];
@@ -2333,8 +2343,13 @@ void GLES3::MeshStorage::multimesh_vertex_attrib_setup(GLuint p_instance_buffer,
 
 	if (p_has_color_or_custom_data && p_stride == 4) {
 		// Hacky custom-data-only multimesh layout: raw floats, no packing, no offset.
+		for (int i = 0; i < 3; i++) {
+			// Do not enable the three omitted transform attributes (out-of-bounds).
+			glDisableVertexAttribArray(p_attrib_base_index + i);
+			glVertexAttribDivisor(p_attrib_base_index + i, 0);
+		}
 		glEnableVertexAttribArray(p_attrib_base_index + 3);
-		glVertexAttribPointer(p_attrib_base_index + 3, 4, GL_FLOAT, GL_FALSE, p_stride * sizeof(float), CAST_INT_TO_UCHAR_PTR(0));
+		glVertexAttribIPointer(p_attrib_base_index + 3, 4, GL_UNSIGNED_INT, 4 * sizeof(uint32_t), CAST_INT_TO_UCHAR_PTR(0));
 		glVertexAttribDivisor(p_attrib_base_index + 3, 1);
 	} else if (p_has_color_or_custom_data) {
 		uint32_t color_custom_offset = p_uses_format_2d ? 8 : 12;

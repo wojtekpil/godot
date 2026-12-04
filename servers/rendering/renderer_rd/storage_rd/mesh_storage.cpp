@@ -2023,6 +2023,10 @@ void MeshStorage::_multimesh_instance_set_custom_data(RID p_multimesh, int p_ind
 	_multimesh_mark_dirty(multimesh, p_index, false);
 }
 
+void MeshStorage::multimesh_instance_set_custom_data_raw(RID p_multimesh, int p_index, const Vector<uint8_t> &p_data) {
+	ERR_FAIL_MSG("Raw MultiMesh instance custom data is only implemented for GLES3.");
+}
+
 RID MeshStorage::_multimesh_get_mesh(RID p_multimesh) const {
 	MultiMesh *multimesh = multimesh_owner.get_or_null(p_multimesh);
 	ERR_FAIL_NULL_V(multimesh, RID());

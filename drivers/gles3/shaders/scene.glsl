@@ -161,7 +161,7 @@ void axis_angle_to_tbn(vec3 axis, float angle, out vec3 tangent, out vec3 binorm
 //layout(location = 12) in highp vec4 instance_xform0;
 //layout(location = 13) in highp vec4 instance_xform1;
 //layout(location = 14) in highp vec4 instance_xform2;
-layout(location = 15) in highp vec4 instance_color_custom_data; // Color packed into xy, Custom data into zw.
+layout(location = 15) in highp uvec4 instance_color_custom_data;
 #endif
 
 #if defined(RENDER_MOTION_VECTORS)
@@ -171,7 +171,7 @@ layout(location = 17) in highp vec4 prev_normal_attrib;
 layout(location = 18) in highp vec4 prev_instance_xform0;
 layout(location = 19) in highp vec4 prev_instance_xform1;
 layout(location = 20) in highp vec4 prev_instance_xform2;
-layout(location = 21) in highp vec4 prev_instance_color_custom_data;
+layout(location = 21) in highp uvec4 prev_instance_color_custom_data;
 #endif // USE_INSTANCING
 #endif // RENDER_MOTION_VECTORS
 
@@ -583,7 +583,7 @@ void vertex_shader(vec4 vertex_angle_attrib_input,
 		uint model_flags_input,
 		SceneData scene_data_input,
 #ifdef USE_INSTANCING
-		vec4 instance_color_custom_data_input,
+		uvec4 instance_color_custom_data_input,
 #endif
 #ifdef NORMAL_USED
 		vec4 axis_tangent_attrib_input,
@@ -674,9 +674,9 @@ void vertex_shader(vec4 vertex_angle_attrib_input,
 #endif //!USE_MULTIVIEW
 
 #ifdef USE_INSTANCING
-	vec4 instance_custom = instance_color_custom_data_input;
+	uvec4 instance_custom = instance_color_custom_data_input;
 #else
-	vec4 instance_custom = vec4(0.0);
+	uvec4 instance_custom = uvec4(0u);
 #endif
 
 	// Using world coordinates
