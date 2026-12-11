@@ -276,7 +276,7 @@ void vertex_shader(in vec3 vertex,
 		in vec2 viewport_size,
 		in uint scene_directional_light_count,
 		out vec4 screen_position_output) {
-	vec4 instance_custom = vec4(0.0);
+	uvec4 instance_custom = uvec4(0);
 #if defined(COLOR_USED)
 	vec4 color_highp = color_attrib;
 #endif
@@ -342,7 +342,7 @@ void vertex_shader(in vec3 vertex,
 #endif
 		}
 
-		instance_custom = transforms.data[offset + 4];
+		instance_custom = floatBitsToUint(transforms.data[offset + 4]);
 
 #ifdef COLOR_USED
 		color_highp *= pcolor;
@@ -350,7 +350,7 @@ void vertex_shader(in vec3 vertex,
 
 #else
 		if (!sc_multimesh_has_color()) { // just a hack, if color is not used, use our hacky path
-			instance_custom = transforms.data[INSTANCE_INDEX + multimesh_offset];
+			instance_custom = floatBitsToUint(transforms.data[INSTANCE_INDEX + multimesh_offset]);
 			matrix = mat4(1.0);
 		}
 		else {
@@ -373,7 +373,7 @@ void vertex_shader(in vec3 vertex,
 			}
 
 			if (sc_multimesh_has_custom_data()) {
-				instance_custom = transforms.data[offset];
+				instance_custom = floatBitsToUint(transforms.data[offset]);
 			}
 		}
 

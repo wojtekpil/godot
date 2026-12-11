@@ -2024,7 +2024,25 @@ void MeshStorage::_multimesh_instance_set_custom_data(RID p_multimesh, int p_ind
 }
 
 void MeshStorage::multimesh_instance_set_custom_data_raw(RID p_multimesh, int p_index, const Vector<uint8_t> &p_data) {
-	ERR_FAIL_MSG("Raw MultiMesh instance custom data is only implemented for GLES3.");
+	MultiMesh *multimesh = multimesh_owner.get_or_null(p_multimesh);
+	ERR_FAIL_NULL(multimesh);
+	ERR_FAIL_INDEX(p_index, multimesh->instances);
+	ERR_FAIL_COND(!multimesh->uses_custom_data);
+	ERR_FAIL_COND(multimesh->custom_data_offset_cache + 4 > multimesh->stride_cache);
+	ERR_FAIL_COND(p_data.size() != 4 * sizeof(uint32_t));
+
+	_multimesh_make_local(multimesh);
+	_multimesh_update_motion_vectors_data_cache(multimesh);
+
+	{
+		float *w = multimesh->data_cache.ptrw();
+
+		float *dataptr = w + (multimesh->motion_vectors_current_offset + p_index) * multimesh->stride_cache + multimesh->custom_data_offset_cache;
+
+		memcpy(dataptr, p_data.ptr(), p_data.size());
+	}
+
+	_multimesh_mark_dirty(multimesh, p_index, false);
 }
 
 RID MeshStorage::_multimesh_get_mesh(RID p_multimesh) const {
